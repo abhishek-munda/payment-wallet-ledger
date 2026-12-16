@@ -1,0 +1,24 @@
+System Architecture Blueprint
+[ Client / Postman ]
+         │  (HTTPS + Authorization: Bearer <JWT> + X-Idempotency-Key)
+         ▼
+┌───────────────────────────────────────────────────────────────────┐
+│  wallet-service (Spring Boot 3, Java 17/21, Port 8081)            │
+│                                                                   │
+│  1. Spring Security FilterChain (JWT Validation)                  │
+│  2. DispatcherServlet ──► WalletController (@Valid DTOs)          │
+│  3. Idempotency Check ──► [ Redis Cache ] (TTL: 24h)              │
+│  4. WalletService (@Transactional + Pessimistic/Optimistic Lock)  │
+│  5. Spring Data JPA ────► [ MySQL 8.0 ] (accounts, transactions)  │
+│  6. Outbox / Event Pub ─► [ Apache Kafka ] (topic: wallet.events) │
+└───────────────────────────────────────────────────────────────────┘
+         │                                           │
+         │ (Sync REST + Resilience4j)                │ (Async Event)
+         ▼                                           ▼
+┌──────────────────────────┐        ┌───────────────────────────────┐
+│  fraud-check-service     │        │  ledger-audit-service         │
+│  (Mock/Stub or Service 3)│        │  (Spring Boot, Port 8082)     │
+│  - Circuit Breaker       │        │  - Kafka Consumer Group       │
+│  - Timeout & Fallback    │        │  - Idempotent Event Dedup     │
+└──────────────────────────┘        │  - Immutable Double-Entry Log │
+                                    └───────────────────────────────┘
