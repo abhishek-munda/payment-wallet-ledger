@@ -3,7 +3,7 @@ System Architecture Blueprint
          │  (HTTPS + Authorization: Bearer <JWT> + X-Idempotency-Key)
          ▼
 ┌───────────────────────────────────────────────────────────────────┐
-│  wallet-service (Spring Boot 3, Java 17/21, Port 8081)            │
+│  wallet-service (Spring Boot 3, Java 21, Port 8081)            │
 │                                                                   │
 │  1. Spring Security FilterChain (JWT Validation)                  │
 │  2. DispatcherServlet ──► WalletController (@Valid DTOs)          │
